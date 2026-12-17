@@ -1,32 +1,63 @@
-Projeto Eólica Automatizada — BitDogLab (RP2040 / Pico W)
-Maquete didática de energia eólica monitorada e controlada pela placa BitDogLab, programada em C/C++ no Arduino IDE, desenvolvida no contexto do Projeto H-TEC. O sistema integra geração de energia em escala reduzida, medição analógica com divisor de tensão, acionamento de motor via módulo relé, indicação visual local (LED da casinha e display OLED) e um Dashboard Web IoT acessível via Wi-Fi pelo celular ou notebook.
+# 🌬️ Maquete de Energia Eólica Automatizada - BitDogLab (RP2040 / Pico W)
 
-Funcionalidades
-Monitoramento de tensão em tempo real: Leitura da tensão gerada pela torre eólica pelo pino GP28 (ADC2) através de divisor de tensão resistivo (R1 / R2).
-Controle local e remoto do motor: Acionamento do motor via módulo relé de 5 V (GP16) tanto pelos botões físicos A (GP5) e B (GP6) da BitDogLab quanto pelo Dashboard Web.
-Sinalização da carga: Controle do LED da casinha (GP17) baseado no limiar mínimo de tensão configurado (LIMIAR_LED_V).
-Display OLED integrado (128x64): Exibe endereço IP da rede Wi-Fi, tensão atual (V), estado do motor (LIGADO/DESLIG.) e estado do LED (ACESO/APAGADO).
-Dashboard Web embarcado: Servidor HTTP na porta 80 com atualização automática a cada 1 segundo via JSON (/status) e rotas de comando (/motor/on e /motor/off).
-Pinagem Utilizada
-Componente	Pino BitDogLab (Pico W)	Função
-Botão A	GP5	Liga o motor da torre
-Botão B	GP6	Desliga o motor da torre
-Display OLED (SDA / SCL)	GP14 / GP15 (I2C1)	Exibição de IP, tensão e status
-Módulo Relé (IN)	GP16	Acionamento do motor (cabo USB 5 V)
-LED da Casinha	GP17	Indica carga ativa (com resistor 220 Ω–330 Ω)
-Divisor de Tensão (Saída)	GP28 (ADC2)	Leitura segura da tensão gerada
-Bibliotecas e Ambiente
-Arduino IDE com o pacote Raspberry Pi Pico / RP2040 (arduino-pico)
-Adafruit GFX Library
-Adafruit SSD1306
-WiFi, WebServer e Wire (nativas do pacote arduino-pico)
-Como Executar
-Edite as constantes SSID e PASSWORD no arquivo projeto_Htech_eolica.ino com os dados da sua rede Wi-Fi.
-Caso o seu módulo relé acione em nível baixo, altere RELE_ATIVO_EM_LOW para true.
-Se utilizar resistores diferentes de 10 kΩ / 10 kΩ, ajuste FATOR_DIVISOR conforme a fórmula (R1 + R2) / R2.
-Compile e carregue o código na BitDogLab em modo BOOTSEL.
-Consulte o IP exibido no display OLED e acesse http://<IP> em qualquer dispositivo conectado à mesma rede Wi-Fi.
-Segurança Elétrica
-Nunca conecte a saída do gerador diretamente ao pino GP28 sem o divisor de tensão (limite máximo de 3,3 V no ADC do RP2040).
-Isole todas as emendas do cabo USB e mantenha o GND comum entre a BitDogLab, o módulo relé, o divisor resistivo e a fonte de 5 V.
-Não utilize lâmpadas residenciais AC (100–240 V) diretamente no circuito de baixa tensão da maquete.
+Maquete didática de geração de energia eólica com monitoramento de tensão, controle de acionamento via relé, indicação visual em LED, display OLED integrado e **Dashboard Web (IoT)** para acompanhamento em tempo real pelo celular ou notebook.
+
+Projeto desenvolvido no âmbito do **Projeto H-TEC**, programado em **C/C++ (Arduino IDE)** utilizando a placa **BitDogLab**.
+
+---
+
+## ⚙️ Funcionalidades
+
+- **Leitura de tensão da torre eólica** em tempo real via pino analógico (`GP28` / `ADC2`) com divisor de tensão resistivo (`R1` e `R2`).
+- **Controle manual e remoto do motor** da torre através de módulo relé (`GP16`):
+  - **Botão A (`GP5`)** da BitDogLab: liga o motor.
+  - **Botão B (`GP6`)** da BitDogLab: desliga o motor.
+  - **Dashboard Web**: botões remotos de *Ligar* e *Desligar* via Wi-Fi.
+- **Indicador de carga (LED da casinha)** no `GP17`, que acende automaticamente quando a tensão medida atinge o limiar configurado.
+- **Display OLED I2C (`128x64`)** exibindo:
+  - Endereço **IP** da placa na rede Wi-Fi
+  - **Tensão** gerada (`V`)
+  - Status do **Motor** (`LIGADO` / `DESLIG.`)
+  - Status do **LED** (`ACESO` / `APAGADO`)
+- **Servidor Web embutido (porta 80)** com página responsiva que atualiza os dados automaticamente a cada 1 segundo.
+
+---
+
+## 🧩 Materiais Utilizados
+
+- 1x Placa **BitDogLab** (Raspberry Pi Pico W / RP2040)
+- 1x Módulo Relé 1 canal 5V (`SRD-05VDC-SL-C`)
+- 1x Mini motor DC (gerador/acionamento da torre eólica)
+- 1x Cabo USB 5V (alimentação do motor via relé)
+- 1x LED comum + resistor limitador (`220 Ω` a `330 Ω`)
+- 2x Resistores para o divisor de tensão (ex.: `R1 = 10 kΩ` e `R2 = 10 kΩ`)
+- Protoboard, jumpers e materiais artesanais para a maquete
+
+---
+
+## 🔌 Pinagem (BitDogLab)
+
+| Componente | Pino da BitDogLab | Função |
+| :--- | :--- | :--- |
+| Display OLED (SDA) | `GP14` | Comunicação I2C1 (Dados) |
+| Display OLED (SCL) | `GP15` | Comunicação I2C1 (Clock) |
+| Botão A | `GP5` | Ligar o motor |
+| Botão B | `GP6` | Desligar o motor |
+| Módulo Relé (`IN`) | `GP16` | Acionamento do motor |
+| LED da Casinha | `GP17` | Indicador de geração |
+| Divisor de Tensão | `GP28` (`ADC2`) | Leitura de tensão da torre |
+
+> **⚠️ Atenção de Segurança:** Os pinos analógicos da Raspberry Pi Pico W / BitDogLab suportam no máximo **3,3 V**. Utilize sempre um divisor de tensão (`R1` e `R2`) na saída da torre e mantenha o **GND** comum entre a placa, o relé, o divisor e o cabo USB.
+
+---
+
+## 💻 Como Configurar e Executar (Arduino IDE)
+
+1. Instale o suporte à placa **Raspberry Pi Pico / RP2040** (`arduino-pico` por Earle Philhower) no Arduino IDE.
+2. Instale as bibliotecas:
+   - `Adafruit GFX Library`
+   - `Adafruit SSD1306`
+3. Abra o arquivo `projeto_Htech_eolica.ino` e configure os dados da sua rede Wi-Fi:
+   ```cpp
+   const char* SSID = "NOME_DO_SEU_WIFI";
+   const char* PASSWORD = "SENHA_DO_SEU_WIFI";
